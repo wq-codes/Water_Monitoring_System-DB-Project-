@@ -14,11 +14,11 @@ MySQL uses a database as its schema, so these objects are grouped in one databas
 ```text
 database/
   01_create_database.sql
-  02_tables.sql
-  03_functions.sql
-  04_views.sql
-  05_procedures.sql
-  06_seed_roles.sql
+  tables/                 one file for each table
+  functions/              one file for each function
+  views/                  one file for each view
+  procedures/             one file for each procedure
+  seed/roles.sql
   99_run_all.sql
 ```
 
@@ -48,7 +48,7 @@ From a terminal with the MySQL client available, run:
 mysql -u root -p < database/99_run_all.sql
 ```
 
-The script uses MySQL client's `SOURCE` command to load each file in order. From MySQL Workbench, open and run the files in numeric order instead.
+The script uses MySQL client's `SOURCE` command to load each file in order. From MySQL Workbench, run `01_create_database.sql`, then each file in the `tables`, `functions`, `views`, `procedures`, and `seed` folders.
 
 ## Roles and accounts
 
@@ -58,7 +58,7 @@ The role seed script inserts the fixed roles: Administrator, Operator, Technicia
 
 ## Frontend and procedures
 
-The procedures support frontend submissions (consumer registration, sensor readings, sample results, alerts, work orders, and meter readings) and report requests. Report procedures accept filters and return result sets for the frontend. Views provide reusable query shapes. Procedures use built-in SQL functions where appropriate, and report routines use joins, subqueries, and aggregate functions.
+The procedures support frontend submissions (consumer registration, sensor readings, sample results, alerts, work orders, and meter readings) and report requests. Report procedures accept filters and return result sets for the frontend. Views provide reusable query shapes. The procedures demonstrate joins, subqueries, and common functions such as `AVG`, `SUM`, `MAX`, `NOW`, and `TRIM`.
 
 ## Notes
 
