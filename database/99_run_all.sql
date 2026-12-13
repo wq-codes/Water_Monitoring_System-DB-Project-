@@ -28,6 +28,7 @@ SOURCE database/views/vw_sample_results.sql;
 SOURCE database/views/vw_latest_meter_reading.sql;
 SOURCE database/views/vw_open_work_orders.sql;
 SOURCE database/views/vw_zone_supply_summary.sql;
+SOURCE database/procedures/sp_create_first_admin.sql;
 SOURCE database/procedures/sp_register_consumer.sql;
 SOURCE database/procedures/sp_add_sensor_reading.sql;
 SOURCE database/procedures/sp_add_sample_result.sql;
