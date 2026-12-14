@@ -38,7 +38,7 @@ The tables follow the 21-table normalization plan. The scripts include named pri
 | WorkOrderSheet | `MaintenanceWorkOrder` | Track maintenance tasks, their alert, assignee, and status. |
 | ConsumerBill | `Consumer`, `WaterMeter`, `MeterReading` | Store consumer profiles, assigned meters, and timestamped meter readings. |
 
-The main data paths are: source → treatment plant → reservoir → zone supply; station → sensor → sensor reading → alert → work order; station → water sample → sample result → alert; and consumer → water meter → meter reading.
+The main data paths are: source → treatment plant → reservoir → zone supply; operator → distribution zone → zone supply; station → sensor → sensor reading → alert → work order → technician; station → water sample → sample result → alert; and consumer → water meter → meter reading.
 
 ## Create the database
 
@@ -50,6 +50,8 @@ mysql -u root -p < database/99_run_all.sql
 
 The script uses MySQL client's `SOURCE` command to load each file in order. From MySQL Workbench, run `01_create_database.sql`, then each file in the `tables`, `functions`, `views`, `procedures`, and `seed` folders.
 
+These scripts build a fresh database. `CREATE TABLE IF NOT EXISTS` does not add new columns to an older database. If an earlier version is already installed, use a fresh database if it contains no data; otherwise plan a migration that preserves the existing data.
+
 ## Roles and accounts
 
 The role seed script inserts the fixed roles: Administrator, Operator, Technician, and Consumer. Public registration should only assign the Consumer role. Employee accounts and role assignments should be handled through an authorized administrator flow in the application.
@@ -60,11 +62,27 @@ The first Administrator account is created through a private, one-time backend s
 
 An authorized Administrator can create Operator and Technician accounts with `sp_create_employee`. The administrator chooses the role after checking the employee's job and qualifications. The procedure accepts only Operator or Technician; the backend must ensure the caller is an Administrator and provide the password hash. The database stores the selected role but does not verify certificates or training.
 
-Create a maintenance work order with `sp_create_work_order`, then assign it with `sp_assign_technician_to_work_order`. That procedure checks that the selected account has the Technician role before saving the assignment. The backend still checks that the person making the assignment is authorized.
+An authorized Administrator can assign one Operator to each zone with `sp_assign_operator_to_zone`. `sp_add_zone_supply` records supply only for that zone's active Operator, and its table constraints require the reservoir to be linked to the zone. The backend still checks that the person making assignments or supply entries is authorized.
+
+Create a maintenance work order with `sp_create_work_order`, assign it with `sp_assign_technician_to_work_order`, and update it with `sp_update_work_order_status`. The assignment procedure checks that the selected account is an active Technician. `sp_update_alert_status` records alert progress and resolution.
 
 ## Frontend and procedures
 
-The procedures support backend requests from the application (consumer registration, employee accounts, sensor readings, sample results, alerts, work orders, technician assignment, and meter readings) and report requests. Report procedures accept filters and return result sets for the frontend. Views provide reusable query shapes. The procedures demonstrate joins, subqueries, and common functions such as `AVG`, `SUM`, `MAX`, `NOW`, and `TRIM`.
+The procedures support backend requests from the application, including system setup, consumer and employee accounts, zone/operator assignments, supply records, sensor and sample data, alerts, work orders, and meter records. Report procedures accept filters and return result sets for the frontend. Views provide reusable query shapes. The procedures demonstrate joins, subqueries, and common functions such as `AVG`, `SUM`, `MAX`, `NOW`, and `TRIM`.
+
+## Frontend screen checklist
+
+- Sign-in and consumer registration.
+- Admin dashboard and employee account form (choose Operator or Technician after checking the employee's job and qualifications).
+- Water system setup forms for sources, treatment plants, source/plant links, reservoirs, zones, reservoir/zone links, pipes, monitoring stations, measurement types, and sensors.
+- Zone operator assignment and an Operator's zone supply entry form.
+- Water sample entry and sample test result entry.
+- Alert list/detail with status update; alert creation can be initiated from a selected sensor reading or sample result.
+- Maintenance work order list/detail, create form, Technician assignment, and status update.
+- Consumer meter assignment and meter reading entry.
+- Report screens/buttons for sensor readings, zone supply, and consumer meter usage; sample results and open work orders can use the views.
+
+The database does not define tariffs or bill payment, so it can report meter usage but cannot calculate a bill amount yet. Alert thresholds are also not defined; automatic alert generation needs those threshold rules before it can be built.
 
 ## Notes
 

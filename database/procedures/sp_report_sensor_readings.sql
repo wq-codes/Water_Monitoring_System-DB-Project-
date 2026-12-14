@@ -21,6 +21,7 @@ BEGIN
          FROM SensorReading AS sr2
          JOIN Sensor AS s2 ON s2.sensor_id = sr2.sensor_id
          WHERE (p_station_id IS NULL OR s2.station_id = p_station_id)
+           AND s2.measurement_type_id = s.measurement_type_id
            AND (p_from_time IS NULL OR sr2.recorded_at >= p_from_time)
            AND (p_to_time IS NULL OR sr2.recorded_at <= p_to_time)) AS average_reading
     FROM SensorReading AS sr

@@ -21,7 +21,8 @@ BEGIN
     FROM SystemUser AS u
     JOIN Role AS r ON r.role_id = u.role_id
     WHERE u.user_id = p_user_id
-      AND r.role_name = 'Technician';
+      AND r.role_name = 'Technician'
+      AND u.account_status = 'Active';
 
     IF v_work_order_count = 0 THEN
         SELECT 'Work order not found' AS result;
