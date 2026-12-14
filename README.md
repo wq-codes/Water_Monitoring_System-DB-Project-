@@ -68,7 +68,18 @@ Create a maintenance work order with `sp_create_work_order`, assign it with `sp_
 
 ## Frontend and procedures
 
-The procedures support backend requests from the application, including system setup, consumer and employee accounts, zone/operator assignments, supply records, sensor and sample data, alerts, work orders, and meter records. Report procedures accept filters and return result sets for the frontend. Views provide reusable query shapes. The procedures demonstrate joins, subqueries, and common functions such as `AVG`, `SUM`, `MAX`, `NOW`, and `TRIM`.
+The procedures support backend requests from the application, including system setup, consumer and employee accounts, zone/operator assignments, supply records, sensor and sample data, alerts, work orders, and meter records. Report procedures accept filters and return result sets for the frontend. Views provide reusable query shapes.
+
+| Report | Procedure or view | What it shows |
+|---|---|---|
+| Sensor readings | `sp_report_sensor_readings` | Readings for a station and time range, with an average for the same measurement type. |
+| Sample results | `sp_report_sample_results` | Water test results by station, test type, and time range. |
+| Alerts | `sp_report_alerts` | Alerts filtered by status, severity, station, and time range. |
+| Zone supply | `sp_report_zone_supply` | Supply record count and total supplied volume by zone and period. |
+| Consumer usage | `sp_report_consumer_usage` | Meter readings, previous readings, and usage between readings. |
+| Open work orders | `vw_open_work_orders` | Work orders that are Open or In Progress, with station and assignee. |
+
+The procedures demonstrate joins, subqueries, and common functions such as `AVG`, `SUM`, `MAX`, `NOW`, and `TRIM`.
 
 ## Frontend screen checklist
 

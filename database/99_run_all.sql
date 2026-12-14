@@ -54,6 +54,8 @@ SOURCE database/procedures/sp_add_meter_reading.sql;
 SOURCE database/procedures/sp_add_water_meter.sql;
 SOURCE database/procedures/sp_add_zone_supply.sql;
 SOURCE database/procedures/sp_report_sensor_readings.sql;
+SOURCE database/procedures/sp_report_sample_results.sql;
+SOURCE database/procedures/sp_report_alerts.sql;
 SOURCE database/procedures/sp_report_zone_supply.sql;
 SOURCE database/procedures/sp_report_consumer_usage.sql;
 SOURCE database/seed/roles.sql;
