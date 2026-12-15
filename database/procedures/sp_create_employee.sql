@@ -1,8 +1,7 @@
--- Create an employee account with an approved operational role.
 USE water_monitoring;
 
 DROP PROCEDURE IF EXISTS sp_create_employee;
-DELIMITER $$
+DELIMITER //
 CREATE PROCEDURE sp_create_employee(
     IN p_username VARCHAR(80),
     IN p_email VARCHAR(254),
@@ -13,7 +12,6 @@ BEGIN
     DECLARE v_role_id INT UNSIGNED DEFAULT NULL;
     DECLARE v_role_count INT DEFAULT 0;
 
-    -- Employees may be Operators or Technicians; Admin and Consumer are assigned separately.
     SELECT COUNT(*) INTO v_role_count
     FROM Role
     WHERE role_name = TRIM(p_role_name)
@@ -26,7 +24,6 @@ BEGIN
         FROM Role
         WHERE role_name = TRIM(p_role_name);
 
-        -- The backend supplies the password hash after an admin approves the employee role.
         INSERT INTO SystemUser (role_id, username, email, password_hash)
         VALUES (
             v_role_id,
@@ -37,5 +34,5 @@ BEGIN
 
         SELECT LAST_INSERT_ID() AS user_id, TRIM(p_role_name) AS assigned_role;
     END IF;
-END$$
+END//
 DELIMITER ;

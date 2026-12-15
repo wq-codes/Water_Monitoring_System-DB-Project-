@@ -1,8 +1,7 @@
--- Return water quality test results for an optional station, test, and date range.
 USE water_monitoring;
 
 DROP PROCEDURE IF EXISTS sp_report_sample_results;
-DELIMITER $$
+DELIMITER //
 CREATE PROCEDURE sp_report_sample_results(
     IN p_station_id INT UNSIGNED,
     IN p_measurement_type_id INT UNSIGNED,
@@ -10,7 +9,6 @@ CREATE PROCEDURE sp_report_sample_results(
     IN p_to_time DATETIME
 )
 BEGIN
-    -- Join each test result to its sample, station, and measurement unit.
     SELECT
         ws.water_sample_id,
         ws.sample_code,
@@ -29,5 +27,5 @@ BEGIN
       AND (p_from_time IS NULL OR sr.tested_at >= p_from_time)
       AND (p_to_time IS NULL OR sr.tested_at <= p_to_time)
     ORDER BY sr.tested_at DESC;
-END$$
+END//
 DELIMITER ;

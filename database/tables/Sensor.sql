@@ -1,7 +1,5 @@
--- Table definition for Sensor.
 USE water_monitoring;
 
--- Store sensors, the station they are at, and what they measure.
 CREATE TABLE IF NOT EXISTS Sensor (
     sensor_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     station_id INT UNSIGNED NOT NULL,
@@ -17,4 +15,3 @@ CREATE TABLE IF NOT EXISTS Sensor (
         REFERENCES MeasurementType (measurement_type_id),
     CONSTRAINT sensor_status_must_be_valid CHECK (sensor_status IN ('Active', 'Inactive', 'Needs Repair'))
 ) ENGINE = InnoDB;
-

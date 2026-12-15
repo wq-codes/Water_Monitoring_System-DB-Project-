@@ -1,5 +1,3 @@
--- Run this file from the project root folder using the MySQL command-line client.
--- It loads one object per file in dependency order.
 SOURCE database/01_create_database.sql;
 SOURCE database/tables/Role.sql;
 SOURCE database/tables/SystemUser.sql;

@@ -1,7 +1,5 @@
--- Table definition for ZoneSupply.
 USE water_monitoring;
 
--- Record the amount supplied from a reservoir to a zone during a period.
 CREATE TABLE IF NOT EXISTS ZoneSupply (
     zone_supply_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     reservoir_id INT UNSIGNED NOT NULL,
@@ -18,4 +16,3 @@ CREATE TABLE IF NOT EXISTS ZoneSupply (
     CONSTRAINT zone_supply_volume_must_not_be_negative CHECK (volume_supplied >= 0),
     CONSTRAINT zone_supply_period_must_be_valid CHECK (period_end >= period_start)
 ) ENGINE = InnoDB;
-

@@ -1,7 +1,5 @@
--- Table definition for PipeSegment.
 USE water_monitoring;
 
--- Store pipelines and the zone they belong to.
 CREATE TABLE IF NOT EXISTS PipeSegment (
     pipe_segment_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     zone_id INT UNSIGNED NOT NULL,
@@ -15,4 +13,3 @@ CREATE TABLE IF NOT EXISTS PipeSegment (
         REFERENCES DistributionZone (zone_id),
     CONSTRAINT pipe_segment_length_must_be_positive CHECK (length_m IS NULL OR length_m > 0)
 ) ENGINE = InnoDB;
-

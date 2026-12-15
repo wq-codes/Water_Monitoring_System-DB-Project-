@@ -1,8 +1,7 @@
--- Link a water source to a treatment plant.
 USE water_monitoring;
 
 DROP PROCEDURE IF EXISTS sp_link_source_to_plant;
-DELIMITER $$
+DELIMITER //
 CREATE PROCEDURE sp_link_source_to_plant(
     IN p_water_source_id INT UNSIGNED,
     IN p_treatment_plant_id INT UNSIGNED,
@@ -13,5 +12,5 @@ BEGIN
     VALUES (p_water_source_id, p_treatment_plant_id, p_connected_on);
 
     SELECT 'Source linked to plant' AS result;
-END$$
+END//
 DELIMITER ;

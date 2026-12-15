@@ -1,8 +1,7 @@
--- Add one meter reading submitted by an authorized employee.
 USE water_monitoring;
 
 DROP PROCEDURE IF EXISTS sp_add_meter_reading;
-DELIMITER $$
+DELIMITER //
 CREATE PROCEDURE sp_add_meter_reading(
     IN p_water_meter_id INT UNSIGNED,
     IN p_reading_value DECIMAL(14, 3),
@@ -13,10 +12,8 @@ BEGIN
     DECLARE v_next_value DECIMAL(14, 3) DEFAULT NULL;
     DECLARE v_recorded_at DATETIME;
 
-    -- Use the supplied time, or the current time if it is empty.
     SET v_recorded_at = IFNULL(p_recorded_at, NOW());
 
-    -- Find the previous reading so a cumulative meter value cannot move backwards.
     SET v_previous_value = (
         SELECT mr.reading_value
         FROM MeterReading AS mr
@@ -26,7 +23,6 @@ BEGIN
         LIMIT 1
     );
 
-    -- Also check the next reading if a backdated reading is being entered.
     SET v_next_value = (
         SELECT mr.reading_value
         FROM MeterReading AS mr
@@ -45,5 +41,5 @@ BEGIN
 
         SELECT LAST_INSERT_ID() AS meter_reading_id;
     END IF;
-END$$
+END//
 DELIMITER ;

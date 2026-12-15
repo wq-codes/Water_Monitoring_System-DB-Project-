@@ -1,7 +1,5 @@
--- Table definition for Alert.
 USE water_monitoring;
 
--- Store alerts raised from one sensor reading or one sample result.
 CREATE TABLE IF NOT EXISTS Alert (
     alert_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     station_id INT UNSIGNED NOT NULL,
@@ -30,4 +28,3 @@ CREATE TABLE IF NOT EXISTS Alert (
         OR (alert_status <> 'Resolved' AND resolved_at IS NULL)
     )
 ) ENGINE = InnoDB;
-

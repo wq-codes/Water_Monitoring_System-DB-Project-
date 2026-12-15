@@ -1,4 +1,3 @@
--- Show each water sample test with the station and measurement unit.
 USE water_monitoring;
 
 CREATE OR REPLACE VIEW vw_sample_results AS

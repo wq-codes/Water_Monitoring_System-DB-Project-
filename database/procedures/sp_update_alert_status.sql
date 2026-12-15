@@ -1,8 +1,7 @@
--- Change an alert status and set its resolution time when resolved.
 USE water_monitoring;
 
 DROP PROCEDURE IF EXISTS sp_update_alert_status;
-DELIMITER $$
+DELIMITER //
 CREATE PROCEDURE sp_update_alert_status(
     IN p_alert_id BIGINT UNSIGNED,
     IN p_alert_status VARCHAR(20)
@@ -10,7 +9,6 @@ CREATE PROCEDURE sp_update_alert_status(
 BEGIN
     DECLARE v_alert_count INT DEFAULT 0;
 
-    -- Confirm that the alert exists.
     SELECT COUNT(*) INTO v_alert_count
     FROM Alert
     WHERE alert_id = p_alert_id;
@@ -27,5 +25,5 @@ BEGIN
 
         SELECT 'Alert status updated' AS result;
     END IF;
-END$$
+END//
 DELIMITER ;

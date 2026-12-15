@@ -1,7 +1,5 @@
--- Table definition for SystemUser.
 USE water_monitoring;
 
--- Store login accounts separately from consumer profile details.
 CREATE TABLE IF NOT EXISTS SystemUser (
     user_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     role_id INT UNSIGNED NOT NULL,
@@ -17,4 +15,3 @@ CREATE TABLE IF NOT EXISTS SystemUser (
         REFERENCES Role (role_id),
     CONSTRAINT system_user_status_must_be_valid CHECK (account_status IN ('Active', 'Disabled'))
 ) ENGINE = InnoDB;
-

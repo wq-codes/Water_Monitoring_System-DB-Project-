@@ -1,7 +1,5 @@
--- Table definition for MeterReading.
 USE water_monitoring;
 
--- Store meter readings over time for each consumer meter.
 CREATE TABLE IF NOT EXISTS MeterReading (
     meter_reading_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     water_meter_id INT UNSIGNED NOT NULL,
@@ -13,4 +11,3 @@ CREATE TABLE IF NOT EXISTS MeterReading (
         REFERENCES WaterMeter (water_meter_id),
     CONSTRAINT meter_reading_value_must_not_be_negative CHECK (reading_value >= 0)
 ) ENGINE = InnoDB;
-

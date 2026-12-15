@@ -1,8 +1,7 @@
--- Change a work order status and set its closing time when completed.
 USE water_monitoring;
 
 DROP PROCEDURE IF EXISTS sp_update_work_order_status;
-DELIMITER $$
+DELIMITER //
 CREATE PROCEDURE sp_update_work_order_status(
     IN p_work_order_id BIGINT UNSIGNED,
     IN p_work_order_status VARCHAR(20)
@@ -10,7 +9,6 @@ CREATE PROCEDURE sp_update_work_order_status(
 BEGIN
     DECLARE v_work_order_count INT DEFAULT 0;
 
-    -- Confirm that the work order exists.
     SELECT COUNT(*) INTO v_work_order_count
     FROM MaintenanceWorkOrder
     WHERE work_order_id = p_work_order_id;
@@ -27,5 +25,5 @@ BEGIN
 
         SELECT 'Work order status updated' AS result;
     END IF;
-END$$
+END//
 DELIMITER ;

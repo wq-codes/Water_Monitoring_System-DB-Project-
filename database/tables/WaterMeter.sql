@@ -1,7 +1,5 @@
--- Table definition for WaterMeter.
 USE water_monitoring;
 
--- Store meters assigned to consumers.
 CREATE TABLE IF NOT EXISTS WaterMeter (
     water_meter_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     consumer_id INT UNSIGNED NOT NULL,
@@ -14,4 +12,3 @@ CREATE TABLE IF NOT EXISTS WaterMeter (
         REFERENCES Consumer (consumer_id),
     CONSTRAINT water_meter_status_must_be_valid CHECK (meter_status IN ('Active', 'Inactive', 'Needs Repair'))
 ) ENGINE = InnoDB;
-

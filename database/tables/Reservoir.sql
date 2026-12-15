@@ -1,7 +1,5 @@
--- Table definition for Reservoir.
 USE water_monitoring;
 
--- Store reservoirs and their capacities.
 CREATE TABLE IF NOT EXISTS Reservoir (
     reservoir_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     treatment_plant_id INT UNSIGNED NOT NULL,
@@ -13,4 +11,3 @@ CREATE TABLE IF NOT EXISTS Reservoir (
         REFERENCES TreatmentPlant (treatment_plant_id),
     CONSTRAINT reservoir_capacity_must_not_be_negative CHECK (capacity_volume >= 0)
 ) ENGINE = InnoDB;
-
