@@ -22,7 +22,7 @@ database/
   99_run_all.sql
 ```
 
-The tables follow the 21-table normalization plan. The scripts include named primary keys, foreign keys, unique constraints, and check constraints. The constraint names describe the table and rule. There are no standalone index scripts; indexes can be added later if needed. Primary, unique, and foreign key constraints may create supporting indexes in MySQL as part of enforcing those constraints.
+The tables include the 21 tables in the normalization plan plus `WaterTariff` and `WaterBill` for bill calculation. The scripts include named primary keys, foreign keys, unique constraints, and check constraints. The constraint names describe the table and rule. There are no standalone index scripts; indexes can be added later if needed. Primary, unique, and foreign key constraints may create supporting indexes in MySQL as part of enforcing those constraints.
 
 ## Entity map
 
@@ -36,9 +36,9 @@ The tables follow the 21-table normalization plan. The scripts include named pri
 | QualitySampleSheet | `WaterSample`, `SampleResult` | Store each collected sample and its separate test results. |
 | AlertReport | `Alert` | Record an alert connected to one sensor reading or sample result. |
 | WorkOrderSheet | `MaintenanceWorkOrder` | Track maintenance tasks, their alert, assignee, and status. |
-| ConsumerBill | `Consumer`, `WaterMeter`, `MeterReading` | Store consumer profiles, assigned meters, and timestamped meter readings. |
+| ConsumerBill | `Consumer`, `WaterMeter`, `MeterReading`, `WaterTariff`, `WaterBill` | Store consumer profiles, assigned meters, readings, the current rate, and generated bills. |
 
-The main data paths are: source → treatment plant → reservoir → zone supply; operator → distribution zone → zone supply; station → sensor → sensor reading → alert → work order → technician; station → water sample → sample result → alert; and consumer → water meter → meter reading.
+The main data paths are: source → treatment plant → reservoir → zone supply; operator → distribution zone → zone supply; station → sensor → sensor reading → alert → work order → technician; station → water sample → sample result → alert; and consumer → water meter → meter reading → water bill.
 
 ## Create the database
 
@@ -68,7 +68,7 @@ Create a maintenance work order with `sp_create_work_order`, assign it with `sp_
 
 ## Frontend and procedures
 
-The procedures support backend requests from the application, including system setup, consumer and employee accounts, zone/operator assignments, supply records, sensor and sample data, alerts, work orders, and meter records. Report procedures accept filters and return result sets for the frontend. Views provide reusable query shapes.
+The procedures support backend requests from the application, including system setup, consumer and employee accounts, zone/operator assignments, supply records, sensor and sample data, alerts, work orders, meter records, and bill generation. Report procedures accept filters and return result sets for the frontend. Views provide reusable query shapes.
 
 | Report | Procedure or view | What it shows |
 |---|---|---|
@@ -77,9 +77,21 @@ The procedures support backend requests from the application, including system s
 | Alerts | `sp_report_alerts` | Alerts filtered by status, severity, station, and time range. |
 | Zone supply | `sp_report_zone_supply` | Supply record count and total supplied volume by zone and period. |
 | Consumer usage | `sp_report_consumer_usage` | Meter readings, previous readings, and usage between readings. |
+| Consumer bills | `sp_report_consumer_bills` | Generated bills, including readings, rate, currency, and amount due. |
 | Open work orders | `vw_open_work_orders` | Work orders that are Open or In Progress, with station and assignee. |
 
 The procedures demonstrate joins, subqueries, and common functions such as `AVG`, `SUM`, `MAX`, `NOW`, and `TRIM`.
+
+## Bill calculation
+
+The project uses a simple flat rate per meter unit. An Administrator sets the current rate and three-letter currency code with `sp_set_water_tariff`; no real-world rate is assumed or seeded. To generate a bill, call `sp_generate_consumer_bill` with a meter and period. The procedure uses the latest meter reading at or before the period start as the opening reading and the latest reading at or before the period end as the closing reading.
+
+```text
+usage = closing reading - opening reading
+amount due = round(usage × rate per unit, 2)
+```
+
+The bill saves the readings and rate used, so the generated amount stays explainable if the current rate changes later. The period needs a reading at or before both boundaries, and billing periods for the same meter cannot overlap. This basic calculation has no taxes, fixed charges, payment tracking, or tiered rates.
 
 ## Frontend screen checklist
 
@@ -91,9 +103,10 @@ The procedures demonstrate joins, subqueries, and common functions such as `AVG`
 - Alert list/detail with status update; alert creation can be initiated from a selected sensor reading or sample result.
 - Maintenance work order list/detail, create form, Technician assignment, and status update.
 - Consumer meter assignment and meter reading entry.
-- Report screens/buttons for sensor readings, zone supply, and consumer meter usage; sample results and open work orders can use the views.
+- Admin tariff setup, bill generation, and bill history screens.
+- Report screens/buttons for sensor readings, sample results, alerts, zone supply, consumer usage, and consumer bills; open work orders can use the view.
 
-The database does not define tariffs or bill payment, so it can report meter usage but cannot calculate a bill amount yet. Alert thresholds are also not defined; automatic alert generation needs those threshold rules before it can be built.
+Alert thresholds are not defined, so alerts are recorded and reported but are not generated automatically from readings.
 
 ## Notes
 
@@ -101,4 +114,4 @@ The database does not define tariffs or bill payment, so it can report meter usa
 - A `Sensor` belongs to one monitoring station and one measurement type; each `SensorReading` records a value and time.
 - An `Alert` must refer to exactly one sensor reading or one sample result.
 - A `ZoneSupply` row records a volume from a reservoir to a zone over a period.
-- The plan does not specify tariffs or bill payment details, so billing totals are not invented here. `WaterMeter` and `MeterReading` store the normalized consumer meter data.
+- `WaterBill` stores the rate and readings used for each bill; payment tracking is not included.
