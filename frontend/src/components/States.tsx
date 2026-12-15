@@ -1,0 +1,4 @@
+import { CircleAlert, Droplets, LoaderCircle } from 'lucide-react'
+export function Loading({ label = 'Loading your workspace…' }: { label?: string }) { return <div className="state-panel" role="status"><LoaderCircle className="spin" size={25}/><p>{label}</p></div> }
+export function ErrorState({ message, retry }: { message: string; retry?: () => void }) { return <div className="state-panel error-state" role="alert"><CircleAlert size={28}/><h3>We couldn’t load this view</h3><p>{message}</p>{retry && <button className="button button-outline" onClick={retry}>Try again</button>}</div> }
+export function Empty({ title = 'Nothing here yet', body = 'New records will appear here when they are added.' }: { title?: string; body?: string }) { return <div className="state-panel empty-state"><div className="empty-symbol"><Droplets size={27} strokeWidth={1.3}/></div><h3>{title}</h3><p>{body}</p></div> }

@@ -1,0 +1,2 @@
+const colors: Record<string, string> = { Active: 'green', Resolved: 'green', Completed: 'green', Open: 'amber', 'In Progress': 'blue', Low: 'neutral', Medium: 'amber', High: 'red', Critical: 'red', Disabled: 'neutral', Inactive: 'neutral', Cancelled: 'neutral', 'Needs Repair': 'amber' }
+export function Status({ value }: { value: unknown }) { return <span className={`status status-${colors[String(value)] || 'neutral'}`}><i/>{String(value)}</span> }
