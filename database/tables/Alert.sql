@@ -1,7 +1,7 @@
 USE water_monitoring;
 
 CREATE TABLE IF NOT EXISTS Alert (
-    alert_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    alert_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     station_id INT UNSIGNED NOT NULL,
     sensor_reading_id BIGINT UNSIGNED NULL,
     sample_result_id BIGINT UNSIGNED NULL,
@@ -10,7 +10,6 @@ CREATE TABLE IF NOT EXISTS Alert (
     alert_status VARCHAR(20) NOT NULL DEFAULT 'Open',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     resolved_at DATETIME NULL,
-    CONSTRAINT alert_id_is_primary_key PRIMARY KEY (alert_id),
     CONSTRAINT alert_station_must_exist FOREIGN KEY (station_id)
         REFERENCES MonitoringStation (station_id),
     CONSTRAINT alert_sensor_reading_must_exist FOREIGN KEY (sensor_reading_id)
@@ -27,4 +26,4 @@ CREATE TABLE IF NOT EXISTS Alert (
         (alert_status = 'Resolved' AND resolved_at IS NOT NULL)
         OR (alert_status <> 'Resolved' AND resolved_at IS NULL)
     )
-) ENGINE = InnoDB;
+);

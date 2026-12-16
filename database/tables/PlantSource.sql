@@ -9,4 +9,4 @@ CREATE TABLE IF NOT EXISTS PlantSource (
         REFERENCES WaterSource (water_source_id),
     CONSTRAINT plant_source_plant_must_exist FOREIGN KEY (treatment_plant_id)
         REFERENCES TreatmentPlant (treatment_plant_id)
-) ENGINE = InnoDB;
+);

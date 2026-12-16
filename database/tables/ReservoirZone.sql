@@ -8,4 +8,4 @@ CREATE TABLE IF NOT EXISTS ReservoirZone (
         REFERENCES Reservoir (reservoir_id),
     CONSTRAINT reservoir_zone_zone_must_exist FOREIGN KEY (zone_id)
         REFERENCES DistributionZone (zone_id)
-) ENGINE = InnoDB;
+);

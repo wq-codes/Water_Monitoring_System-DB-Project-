@@ -1,7 +1,7 @@
 USE water_monitoring;
 
 CREATE TABLE IF NOT EXISTS WaterBill (
-    bill_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    bill_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     consumer_id INT UNSIGNED NOT NULL,
     water_meter_id INT UNSIGNED NOT NULL,
     period_start DATETIME NOT NULL,
@@ -13,7 +13,6 @@ CREATE TABLE IF NOT EXISTS WaterBill (
     currency_code CHAR(3) NOT NULL,
     amount_due DECIMAL(16, 2) NOT NULL,
     generated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT water_bill_id_is_primary_key PRIMARY KEY (bill_id),
     CONSTRAINT water_bill_meter_period_must_be_unique UNIQUE (water_meter_id, period_start, period_end),
     CONSTRAINT water_bill_consumer_must_exist FOREIGN KEY (consumer_id)
         REFERENCES Consumer (consumer_id),
@@ -24,4 +23,4 @@ CREATE TABLE IF NOT EXISTS WaterBill (
     CONSTRAINT water_bill_usage_must_not_be_negative CHECK (usage_units >= 0),
     CONSTRAINT water_bill_rate_must_not_be_negative CHECK (rate_per_unit >= 0),
     CONSTRAINT water_bill_amount_must_not_be_negative CHECK (amount_due >= 0)
-) ENGINE = InnoDB;
+);

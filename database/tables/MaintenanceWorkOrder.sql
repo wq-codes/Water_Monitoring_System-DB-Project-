@@ -1,7 +1,7 @@
 USE water_monitoring;
 
 CREATE TABLE IF NOT EXISTS MaintenanceWorkOrder (
-    work_order_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    work_order_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     alert_id BIGINT UNSIGNED NOT NULL,
     assigned_user_id INT UNSIGNED NULL,
     work_order_title VARCHAR(150) NOT NULL,
@@ -9,7 +9,6 @@ CREATE TABLE IF NOT EXISTS MaintenanceWorkOrder (
     work_order_status VARCHAR(20) NOT NULL DEFAULT 'Open',
     opened_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     closed_at DATETIME NULL,
-    CONSTRAINT maintenance_work_order_id_is_primary_key PRIMARY KEY (work_order_id),
     CONSTRAINT maintenance_work_order_alert_must_exist FOREIGN KEY (alert_id)
         REFERENCES Alert (alert_id),
     CONSTRAINT maintenance_work_order_assignee_must_exist FOREIGN KEY (assigned_user_id)
@@ -19,4 +18,4 @@ CREATE TABLE IF NOT EXISTS MaintenanceWorkOrder (
         (work_order_status = 'Completed' AND closed_at IS NOT NULL)
         OR (work_order_status <> 'Completed' AND closed_at IS NULL)
     )
-) ENGINE = InnoDB;
+);
