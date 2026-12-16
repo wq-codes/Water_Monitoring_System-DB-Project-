@@ -1,7 +1,5 @@
--- Table definition for Consumer.
 USE water_monitoring;
 
--- Store consumer profile information. A profile may exist without a login.
 CREATE TABLE IF NOT EXISTS Consumer (
     consumer_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id INT UNSIGNED NULL,
@@ -16,4 +14,3 @@ CREATE TABLE IF NOT EXISTS Consumer (
         REFERENCES SystemUser (user_id)
         ON DELETE SET NULL
 ) ENGINE = InnoDB;
-

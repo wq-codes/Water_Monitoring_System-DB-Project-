@@ -1,7 +1,5 @@
--- Table definition for DistributionZone.
 USE water_monitoring;
 
--- Store the distribution zones served by the system.
 CREATE TABLE IF NOT EXISTS DistributionZone (
     zone_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     operator_user_id INT UNSIGNED NULL,
@@ -13,4 +11,3 @@ CREATE TABLE IF NOT EXISTS DistributionZone (
     CONSTRAINT distribution_zone_operator_must_exist FOREIGN KEY (operator_user_id)
         REFERENCES SystemUser (user_id)
 ) ENGINE = InnoDB;
-

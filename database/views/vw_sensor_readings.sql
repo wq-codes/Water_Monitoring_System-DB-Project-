@@ -1,4 +1,3 @@
--- Show sensor readings with their station, zone, measurement, and unit.
 USE water_monitoring;
 
 CREATE OR REPLACE VIEW vw_sensor_readings AS

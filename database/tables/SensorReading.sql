@@ -1,7 +1,5 @@
--- Table definition for SensorReading.
 USE water_monitoring;
 
--- Store timestamped sensor readings.
 CREATE TABLE IF NOT EXISTS SensorReading (
     sensor_reading_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     sensor_id INT UNSIGNED NOT NULL,
@@ -11,4 +9,3 @@ CREATE TABLE IF NOT EXISTS SensorReading (
     CONSTRAINT sensor_reading_sensor_must_exist FOREIGN KEY (sensor_id)
         REFERENCES Sensor (sensor_id)
 ) ENGINE = InnoDB;
-

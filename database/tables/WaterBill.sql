@@ -1,4 +1,3 @@
--- Store a bill and the meter/rate values used to calculate it.
 USE water_monitoring;
 
 CREATE TABLE IF NOT EXISTS WaterBill (

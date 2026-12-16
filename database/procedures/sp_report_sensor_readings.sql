@@ -1,15 +1,13 @@
--- Return sensor readings for an optional station and date range.
 USE water_monitoring;
 
 DROP PROCEDURE IF EXISTS sp_report_sensor_readings;
-DELIMITER $$
+DELIMITER //
 CREATE PROCEDURE sp_report_sensor_readings(
     IN p_station_id INT UNSIGNED,
     IN p_from_time DATETIME,
     IN p_to_time DATETIME
 )
 BEGIN
-    -- Join the related tables and calculate the average for the selected report.
     SELECT
         sr.sensor_reading_id,
         sr.recorded_at,
@@ -32,5 +30,5 @@ BEGIN
       AND (p_from_time IS NULL OR sr.recorded_at >= p_from_time)
       AND (p_to_time IS NULL OR sr.recorded_at <= p_to_time)
     ORDER BY sr.recorded_at DESC;
-END$$
+END//
 DELIMITER ;

@@ -1,4 +1,3 @@
--- Store the one current flat water rate used for bill calculation.
 USE water_monitoring;
 
 CREATE TABLE IF NOT EXISTS WaterTariff (

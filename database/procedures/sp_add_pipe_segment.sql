@@ -1,8 +1,7 @@
--- Add a pipeline segment to a distribution zone.
 USE water_monitoring;
 
 DROP PROCEDURE IF EXISTS sp_add_pipe_segment;
-DELIMITER $$
+DELIMITER //
 CREATE PROCEDURE sp_add_pipe_segment(
     IN p_zone_id INT UNSIGNED,
     IN p_pipe_code VARCHAR(60),
@@ -15,5 +14,5 @@ BEGIN
     VALUES (p_zone_id, TRIM(p_pipe_code), TRIM(p_material), p_length_m, p_installed_on);
 
     SELECT LAST_INSERT_ID() AS pipe_segment_id;
-END$$
+END//
 DELIMITER ;

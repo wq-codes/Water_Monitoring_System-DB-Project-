@@ -1,4 +1,3 @@
--- Show consumers and the latest reading for each meter.
 USE water_monitoring;
 
 CREATE OR REPLACE VIEW vw_latest_meter_reading AS

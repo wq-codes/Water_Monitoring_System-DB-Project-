@@ -1,4 +1,3 @@
--- Show work orders that are still open, with their alert and assigned employee.
 USE water_monitoring;
 
 CREATE OR REPLACE VIEW vw_open_work_orders AS

@@ -1,8 +1,7 @@
--- Generate one bill using meter readings and the current flat tariff.
 USE water_monitoring;
 
 DROP PROCEDURE IF EXISTS sp_generate_consumer_bill;
-DELIMITER $$
+DELIMITER //
 CREATE PROCEDURE sp_generate_consumer_bill(
     IN p_water_meter_id INT UNSIGNED,
     IN p_period_start DATETIME,
@@ -21,7 +20,6 @@ BEGIN
     DECLARE v_currency_code CHAR(3) DEFAULT NULL;
     DECLARE v_amount_due DECIMAL(16, 2) DEFAULT NULL;
 
-    -- Check the period and meter before calculating.
     SELECT COUNT(*) INTO v_meter_count
     FROM WaterMeter
     WHERE water_meter_id = p_water_meter_id;
@@ -35,14 +33,12 @@ BEGIN
         FROM WaterMeter
         WHERE water_meter_id = p_water_meter_id;
 
-        -- Do not create a second bill for the same meter and period.
         SELECT COUNT(*) INTO v_bill_count
         FROM WaterBill
         WHERE water_meter_id = p_water_meter_id
           AND period_start = p_period_start
           AND period_end = p_period_end;
 
-        -- Prevent billing the same time range twice with different period boundaries.
         SELECT COUNT(*) INTO v_overlap_count
         FROM WaterBill
         WHERE water_meter_id = p_water_meter_id
@@ -60,7 +56,6 @@ BEGIN
         ELSEIF v_tariff_count = 0 THEN
             SELECT 'Set a water tariff before generating bills' AS result;
         ELSE
-            -- Use the last reading at or before each period boundary.
             SET v_opening_reading = (
                 SELECT mr.reading_value
                 FROM MeterReading AS mr
@@ -112,5 +107,5 @@ BEGIN
             END IF;
         END IF;
     END IF;
-END$$
+END//
 DELIMITER ;

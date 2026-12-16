@@ -1,7 +1,5 @@
--- Table definition for MaintenanceWorkOrder.
 USE water_monitoring;
 
--- Store maintenance tasks raised for alerts and assigned to employees.
 CREATE TABLE IF NOT EXISTS MaintenanceWorkOrder (
     work_order_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     alert_id BIGINT UNSIGNED NOT NULL,
@@ -22,4 +20,3 @@ CREATE TABLE IF NOT EXISTS MaintenanceWorkOrder (
         OR (work_order_status <> 'Completed' AND closed_at IS NULL)
     )
 ) ENGINE = InnoDB;
-

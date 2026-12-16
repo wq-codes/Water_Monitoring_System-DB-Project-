@@ -1,7 +1,5 @@
--- Table definition for MonitoringStation.
 USE water_monitoring;
 
--- Store monitoring stations and their optional distribution zone.
 CREATE TABLE IF NOT EXISTS MonitoringStation (
     station_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     zone_id INT UNSIGNED NULL,
@@ -12,4 +10,3 @@ CREATE TABLE IF NOT EXISTS MonitoringStation (
     CONSTRAINT monitoring_station_zone_must_exist FOREIGN KEY (zone_id)
         REFERENCES DistributionZone (zone_id)
 ) ENGINE = InnoDB;
-

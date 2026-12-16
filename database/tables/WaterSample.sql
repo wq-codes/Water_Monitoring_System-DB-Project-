@@ -1,7 +1,5 @@
--- Table definition for WaterSample.
 USE water_monitoring;
 
--- Store water samples collected at monitoring stations.
 CREATE TABLE IF NOT EXISTS WaterSample (
     water_sample_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     station_id INT UNSIGNED NOT NULL,
@@ -15,4 +13,3 @@ CREATE TABLE IF NOT EXISTS WaterSample (
     CONSTRAINT water_sample_collector_must_exist FOREIGN KEY (collected_by_user_id)
         REFERENCES SystemUser (user_id)
 ) ENGINE = InnoDB;
-

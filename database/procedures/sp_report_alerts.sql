@@ -1,8 +1,7 @@
--- Return alerts for optional status, severity, station, and date filters.
 USE water_monitoring;
 
 DROP PROCEDURE IF EXISTS sp_report_alerts;
-DELIMITER $$
+DELIMITER //
 CREATE PROCEDURE sp_report_alerts(
     IN p_alert_status VARCHAR(20),
     IN p_severity VARCHAR(20),
@@ -11,7 +10,6 @@ CREATE PROCEDURE sp_report_alerts(
     IN p_to_time DATETIME
 )
 BEGIN
-    -- Show the alert and the station where it was raised.
     SELECT
         a.alert_id,
         a.created_at,
@@ -30,5 +28,5 @@ BEGIN
       AND (p_from_time IS NULL OR a.created_at >= p_from_time)
       AND (p_to_time IS NULL OR a.created_at <= p_to_time)
     ORDER BY a.created_at DESC;
-END$$
+END//
 DELIMITER ;

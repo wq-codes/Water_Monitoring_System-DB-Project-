@@ -1,7 +1,5 @@
--- Table definition for SampleResult.
 USE water_monitoring;
 
--- Store the individual test results for each water sample.
 CREATE TABLE IF NOT EXISTS SampleResult (
     sample_result_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     water_sample_id BIGINT UNSIGNED NOT NULL,
@@ -15,4 +13,3 @@ CREATE TABLE IF NOT EXISTS SampleResult (
     CONSTRAINT sample_result_measurement_type_must_exist FOREIGN KEY (measurement_type_id)
         REFERENCES MeasurementType (measurement_type_id)
 ) ENGINE = InnoDB;
-

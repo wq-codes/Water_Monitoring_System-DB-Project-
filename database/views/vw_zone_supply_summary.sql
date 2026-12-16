@@ -1,4 +1,3 @@
--- Show the total volume supplied to each zone.
 USE water_monitoring;
 
 CREATE OR REPLACE VIEW vw_zone_supply_summary AS

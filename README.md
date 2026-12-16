@@ -1,6 +1,45 @@
 # Smart Water Resource and Monitoring System
 
-This project contains the MySQL database for the smart water resource and monitoring system.
+This project contains the original MySQL database, a Python FastAPI backend, and a React frontend for the smart water resource and monitoring system.
+
+## Backend
+
+The backend is in `backend/`. See [backend setup and API documentation](backend/README.md) to configure the database connection, create the first Administrator, run the API, and run tests.
+
+FastAPI serves the HTTP API and `mysql-connector-python` connects directly to MySQL. There is no ORM. All writes and the six existing reports call the database's 33 stored procedures; authentication and record lists use parameterized read-only queries. The backend does not create or migrate database objects. The existing 23 tables, five views, one function, and procedure behavior are preserved.
+
+All SQL comments have been removed. Stored procedures and the function use `DELIMITER //`.
+
+## Frontend
+
+The React frontend is in `frontend/`. It provides the animated landing page, sign-in and consumer registration, a role-aware workspace, database record forms, reports, tariff management, and a clearly labeled read-only example workspace. The landing page uses a Three.js water network that assembles as the user scrolls, GSAP ScrollTrigger, and Lenis. It honors reduced-motion preferences and includes a two-dimensional fallback if WebGL is unavailable.
+
+Use Node.js 22.12 or newer. In two terminals, start the API and frontend:
+
+```sh
+cd backend
+cp .env.example .env
+# Set DB_USER, DB_PASSWORD, JWT_SECRET, and the database connection values in .env.
+uv run uvicorn app.main:create_app --factory --reload
+```
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Open `http://127.0.0.1:5173`. Vite forwards `/api` and `/health` to the local FastAPI server. Set `VITE_API_URL` in `frontend/.env` when the API is hosted elsewhere. The frontend uses the existing database through the API and does not seed demo records into MySQL.
+
+The interface exposes every existing write and report flow. It provides create operations plus the existing alert/work-order status and assignment updates. The database has no delete procedures, so the application does not add delete actions or invent extra database objects.
+
+Frontend checks:
+
+```sh
+cd frontend
+npm test
+npm run build
+```
 
 ## Requirements
 

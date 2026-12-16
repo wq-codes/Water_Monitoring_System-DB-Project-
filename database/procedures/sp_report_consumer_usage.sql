@@ -1,15 +1,13 @@
--- Return meter reading details for an optional consumer and date range.
 USE water_monitoring;
 
 DROP PROCEDURE IF EXISTS sp_report_consumer_usage;
-DELIMITER $$
+DELIMITER //
 CREATE PROCEDURE sp_report_consumer_usage(
     IN p_consumer_id INT UNSIGNED,
     IN p_from_time DATETIME,
     IN p_to_time DATETIME
 )
 BEGIN
-    -- Join consumers to meters and readings for a simple usage report.
     SELECT
         c.consumer_id,
         c.consumer_name,
@@ -38,5 +36,5 @@ BEGIN
       AND (p_from_time IS NULL OR mr.recorded_at >= p_from_time)
       AND (p_to_time IS NULL OR mr.recorded_at <= p_to_time)
     ORDER BY c.consumer_name, mr.recorded_at;
-END$$
+END//
 DELIMITER ;

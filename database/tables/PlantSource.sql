@@ -1,7 +1,5 @@
--- Table definition for PlantSource.
 USE water_monitoring;
 
--- Connect water sources to the plants that receive water from them.
 CREATE TABLE IF NOT EXISTS PlantSource (
     water_source_id INT UNSIGNED NOT NULL,
     treatment_plant_id INT UNSIGNED NOT NULL,
@@ -12,4 +10,3 @@ CREATE TABLE IF NOT EXISTS PlantSource (
     CONSTRAINT plant_source_plant_must_exist FOREIGN KEY (treatment_plant_id)
         REFERENCES TreatmentPlant (treatment_plant_id)
 ) ENGINE = InnoDB;
-
