@@ -2,17 +2,21 @@ USE water_monitoring;
 
 START TRANSACTION;
 
-SELECT user_id INTO @demo_admin_id
-FROM SystemUser
-WHERE role_id = (SELECT role_id FROM Role WHERE role_name = 'Administrator')
-ORDER BY user_id
+SELECT u.role_id, u.username, u.email, u.password_hash, u.account_status, u.created_at
+INTO @admin_role_id, @admin_username, @admin_email, @admin_password_hash, @admin_status, @admin_created_at
+FROM SystemUser u
+JOIN Role r ON r.role_id = u.role_id
+WHERE r.role_name = 'Administrator'
+ORDER BY u.user_id
 LIMIT 1;
 
-SELECT user_id INTO @demo_operator_id
+SELECT role_id, username, email, password_hash, account_status, created_at
+INTO @operator_role_id, @operator_username, @operator_email, @operator_password_hash, @operator_status, @operator_created_at
 FROM SystemUser
 WHERE username = 'demo_operator';
 
-SELECT user_id INTO @demo_consumer_user_id
+SELECT role_id, username, email, password_hash, account_status, created_at
+INTO @consumer_role_id, @consumer_username, @consumer_email, @consumer_password_hash, @consumer_status, @consumer_created_at
 FROM SystemUser
 WHERE username = 'demo_consumer1';
 
@@ -38,9 +42,9 @@ DELETE FROM TreatmentPlant;
 DELETE FROM WaterSource;
 DELETE FROM WaterTariff;
 
-DELETE FROM SystemUser
-WHERE user_id NOT IN (@demo_admin_id, @demo_operator_id, @demo_consumer_user_id);
+DELETE FROM SystemUser;
 
+ALTER TABLE SystemUser AUTO_INCREMENT = 1;
 ALTER TABLE WaterSource AUTO_INCREMENT = 1;
 ALTER TABLE TreatmentPlant AUTO_INCREMENT = 1;
 ALTER TABLE Reservoir AUTO_INCREMENT = 1;
@@ -59,6 +63,16 @@ ALTER TABLE Consumer AUTO_INCREMENT = 1;
 ALTER TABLE WaterMeter AUTO_INCREMENT = 1;
 ALTER TABLE MeterReading AUTO_INCREMENT = 1;
 ALTER TABLE WaterBill AUTO_INCREMENT = 1;
+
+INSERT INTO SystemUser (role_id, username, email, password_hash, account_status, created_at)
+VALUES (@admin_role_id, @admin_username, @admin_email, @admin_password_hash, @admin_status, @admin_created_at);
+SET @demo_admin_id = LAST_INSERT_ID();
+INSERT INTO SystemUser (role_id, username, email, password_hash, account_status, created_at)
+VALUES (@operator_role_id, @operator_username, @operator_email, @operator_password_hash, @operator_status, @operator_created_at);
+SET @demo_operator_id = LAST_INSERT_ID();
+INSERT INTO SystemUser (role_id, username, email, password_hash, account_status, created_at)
+VALUES (@consumer_role_id, @consumer_username, @consumer_email, @consumer_password_hash, @consumer_status, @consumer_created_at);
+SET @demo_consumer_user_id = LAST_INSERT_ID();
 
 INSERT INTO WaterSource (source_name, source_type, location_description)
 VALUES ('North River Intake', 'River', 'North riverbank');
