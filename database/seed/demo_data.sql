@@ -57,25 +57,29 @@ INSERT INTO Reservoir (reservoir_id, treatment_plant_id, reservoir_name, capacit
     (1021, 1011, 'North Reservoir', 25000.00),
     (1022, 1012, 'South Reservoir', 18500.00);
 
-INSERT INTO DistributionZone (zone_id, operator_user_id, zone_name, zone_type, location_description) VALUES
-    (1031, @demo_operator_id, 'North District', 'Residential', 'Northern service area'),
-    (1032, @demo_operator_id, 'South District', 'Commercial', 'Southern service area');
+INSERT INTO DistributionZone (operator_user_id, zone_name, zone_type, location_description)
+VALUES (@demo_operator_id, 'North District', 'Residential', 'Northern service area');
+SET @north_zone_id = LAST_INSERT_ID();
+
+INSERT INTO DistributionZone (operator_user_id, zone_name, zone_type, location_description)
+VALUES (@demo_operator_id, 'South District', 'Commercial', 'Southern service area');
+SET @south_zone_id = LAST_INSERT_ID();
 
 INSERT INTO ReservoirZone (reservoir_id, zone_id) VALUES
-    (1021, 1031),
-    (1022, 1032);
+    (1021, @north_zone_id),
+    (1022, @south_zone_id);
 
 INSERT INTO ZoneSupply (zone_supply_id, reservoir_id, zone_id, recorded_by_user_id, period_start, period_end, volume_supplied) VALUES
-    (1041, 1021, 1031, @demo_operator_id, '2026-11-01 00:00:00', '2026-12-01 00:00:00', 12500.00),
-    (1042, 1022, 1032, @demo_operator_id, '2026-11-01 00:00:00', '2026-12-01 00:00:00', 9800.00);
+    (1041, 1021, @north_zone_id, @demo_operator_id, '2026-11-01 00:00:00', '2026-12-01 00:00:00', 12500.00),
+    (1042, 1022, @south_zone_id, @demo_operator_id, '2026-11-01 00:00:00', '2026-12-01 00:00:00', 9800.00);
 
 INSERT INTO PipeSegment (pipe_segment_id, zone_id, pipe_code, material, length_m, installed_on) VALUES
-    (1051, 1031, 'DEMO-N-001', 'Ductile iron', 420.00, '2020-04-15'),
-    (1052, 1032, 'DEMO-S-001', 'HDPE', 310.00, '2023-02-11');
+    (1051, @north_zone_id, 'DEMO-N-001', 'Ductile iron', 420.00, '2020-04-15'),
+    (1052, @south_zone_id, 'DEMO-S-001', 'HDPE', 310.00, '2023-02-11');
 
 INSERT INTO MonitoringStation (station_id, zone_id, station_name, location_description) VALUES
-    (1061, 1031, 'North Monitoring Station', 'Northern service inlet'),
-    (1062, 1032, 'South Monitoring Station', 'Southern service inlet');
+    (1061, @north_zone_id, 'North Monitoring Station', 'Northern service inlet'),
+    (1062, @south_zone_id, 'South Monitoring Station', 'Southern service inlet');
 
 INSERT INTO MeasurementType (measurement_type_id, measurement_name, unit_name) VALUES
     (1071, 'pH', 'pH'),
