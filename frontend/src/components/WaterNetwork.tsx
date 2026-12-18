@@ -56,7 +56,6 @@ export default function WaterNetwork({ compact = false }: { compact?: boolean })
       water: new THREE.MeshPhysicalMaterial({ color: 0x00a6fb, roughness: 0.12, metalness: 0.1, transparent: true, opacity: 0.75 }),
       glass: new THREE.MeshPhysicalMaterial({ color: 0xb4e6ff, transparent: true, opacity: 0.27, roughness: 0.08, side: THREE.DoubleSide, depthWrite: false }),
       amber: new THREE.MeshStandardMaterial({ color: 0xe5b066, roughness: 0.32, metalness: 0.65 }),
-      flow: new THREE.MeshBasicMaterial({ color: 0xc4f4ff }),
     }
     type Piece = { group: THREE.Group; target: THREE.Vector3; offset: THREE.Vector3; start: number }
     const pieces: Piece[] = []
@@ -123,14 +122,28 @@ export default function WaterNetwork({ compact = false }: { compact?: boolean })
     ring(0.61, 0.16, reservoir); ring(0.61, 1.2, reservoir)
     mesh(new THREE.SphereGeometry(0.59, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), materials.blue, reservoir, new THREE.Vector3(0, 1.36, 0)).scale.y = 0.3
 
-    const curves: { curve: THREE.CatmullRomCurve3; start: number }[] = []
+    const flowMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { uPhase: { value: 0 } },
+      vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform float uPhase; varying vec2 vUv; void main() { float d = abs(fract(vUv.x - uPhase + 0.5) - 0.5); float stripe = 1.0 - smoothstep(0.035, 0.13, d); gl_FragColor = vec4(0.66, 0.91, 1.0, stripe * 0.88); }`,
+    })
+    const flowPipes: { mesh: THREE.Mesh; start: number; order: number }[] = []
+    let pipeOrder = 0
     const pipe = (coordinates: number[][], start: number, color: THREE.Material = materials.sky, radius = 0.13) => {
       const points = coordinates.map(p => new THREE.Vector3(...p as [number, number, number]))
       const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal')
-      curves.push({ curve, start })
       const center = new THREE.Vector3()
       const group = addPart(center, start, new THREE.Vector3(0, 0.7 + start * 1.2, (start > 0.5 ? 1 : -1) * 0.7))
       mesh(new THREE.TubeGeometry(curve, 90, radius, 16, false), color, group)
+      const flowGeometry = new THREE.TubeGeometry(curve, 90, radius * 1.035, 8, false)
+      const uv = flowGeometry.getAttribute('uv') as THREE.BufferAttribute
+      for (let i = 0; i < uv.count; i++) uv.setX(i, (uv.getX(i) + pipeOrder * 0.17) % 1)
+      const flowMesh = new THREE.Mesh(flowGeometry, flowMaterial)
+      flowMesh.visible = false
+      group.add(flowMesh)
+      flowPipes.push({ mesh: flowMesh, start, order: pipeOrder++ })
       for (const t of [0.06, 0.48, 0.94]) {
         const collar = new THREE.Group()
         collar.position.copy(curve.getPointAt(t))
@@ -163,13 +176,11 @@ export default function WaterNetwork({ compact = false }: { compact?: boolean })
     for (let i = 0; i < 3; i++) mesh(new THREE.BoxGeometry(0.5, 0.035, 0.035), materials.amber, valve, new THREE.Vector3(0, 0.4, 0)).rotation.y = i * Math.PI / 3
     const bolts = [[-3.95, -2.95], [3.95, -2.95], [-3.95, 2.95], [3.95, 2.95]]
     bolts.forEach(([x, z]) => mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 6), materials.silver, root, new THREE.Vector3(x, -0.3, z)))
-    const particles = curves.map(({ curve, start }) => {
-      const bead = mesh(new THREE.SphereGeometry(0.065, 10, 8), materials.flow, root)
-      return { bead, curve, start }
-    })
-
     const motion = { progress: compact ? 1 : 0.2 }
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const device = navigator as Navigator & { deviceMemory?: number }
+    const lowPower = (navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4) || (device.deviceMemory !== undefined && device.deviceMemory <= 4)
+    const flowAllowed = !reduced.matches && !lowPower
     let tween: gsap.core.Tween | undefined
     let frame = 0
     let visible = true
@@ -180,6 +191,25 @@ export default function WaterNetwork({ compact = false }: { compact?: boolean })
         group.position.copy(target).addScaledVector(offset, 1 - eased)
         group.rotation.y = (1 - eased) * (start > 0.6 ? -0.14 : 0.1)
       })
+      // Flow gates use the same completion threshold as the corresponding assembled pipe.
+      // Branch gates are staggered so the main line fills first, then each neighborhood.
+      flowPipes.forEach(({ mesh: flow, start, order }) => {
+        const assembledAt = start * 0.72 + 0.36
+        const branchIndex = order >= 4 ? order - 4 : -1
+        const routeGate = branchIndex >= 0 ? 0.84 + branchIndex * 0.045 : assembledAt
+        const gate = Math.max(assembledAt, routeGate)
+        flow.visible = flowAllowed && progress >= gate
+      })
+      flowMaterial.uniforms.uPhase.value = (progress * 2.4) % 1
+      // A quiet level rise follows the same scroll progress as the source and reservoir builds.
+      const sourceWater = tank.children[2] as THREE.Mesh
+      const sourceFill = THREE.MathUtils.clamp((progress - 0.12) / 0.25, 0, 1)
+      sourceWater.scale.y = 0.38 + sourceFill * 0.62
+      sourceWater.position.y = 0.59 - 0.93 * (1 - sourceWater.scale.y) / 2
+      const reservoirBody = reservoir.children[1] as THREE.Mesh
+      const reservoirFill = THREE.MathUtils.clamp((progress - 0.58) / 0.22, 0, 1)
+      reservoirBody.scale.y = 0.72 + reservoirFill * 0.28
+      reservoirBody.position.y = 0.65 - 0.6 * (1 - reservoirBody.scale.y) / 2
       root.rotation.y = -0.25 + progress * 0.35
     }
     const setupMotion = () => {
@@ -202,14 +232,10 @@ export default function WaterNetwork({ compact = false }: { compact?: boolean })
     intersection.observe(element)
     const contextLost = (event: Event) => { event.preventDefault(); setFallback(true) }
     renderer.domElement.addEventListener('webglcontextlost', contextLost)
-    const render = (time: number) => {
+    const render = () => {
       frame = requestAnimationFrame(render)
       if (!visible || document.hidden) return
       apply(reduced.matches ? 1 : motion.progress)
-      particles.forEach(({ bead, curve, start }, index) => {
-        bead.visible = !reduced.matches && motion.progress > Math.max(0.72, start)
-        bead.position.copy(curve.getPointAt((time * 0.00012 + index * 0.13) % 1))
-      })
       renderer.render(scene, camera)
     }
     setupMotion(); resize(); frame = requestAnimationFrame(render)
@@ -219,7 +245,8 @@ export default function WaterNetwork({ compact = false }: { compact?: boolean })
       tween?.scrollTrigger?.kill(); tween?.kill()
       observer.disconnect(); intersection.disconnect(); reduced.removeEventListener('change', setupMotion)
       renderer.domElement.removeEventListener('webglcontextlost', contextLost)
-      scene.traverse(object => { if (object instanceof THREE.Mesh) { object.geometry.dispose(); if (Array.isArray(object.material)) object.material.forEach(m => m.dispose()); else object.material.dispose() } })
+      scene.traverse(object => { if (object instanceof THREE.Mesh) { object.geometry.dispose(); if (Array.isArray(object.material)) object.material.forEach(m => m.dispose()); else if (object.material !== flowMaterial) object.material.dispose() } })
+      flowMaterial.dispose()
       environmentMap.dispose(); environment.dispose(); pmrem.dispose(); renderer.dispose()
       element.replaceChildren()
     }

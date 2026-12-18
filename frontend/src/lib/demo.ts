@@ -100,4 +100,95 @@ export function demoPage(slug: string, limit = 10, offset = 0): Page {
   return { data: rows.slice(offset, offset + limit), limit, offset, has_more: rows.length > offset + limit }
 }
 
-export const demoDashboard = { counts: { zones: 2, sources: 2, sensors: 2, alerts: 2 }, supply: demoSupply, alerts: demoRows.alerts, work_orders: demoRows['work-orders'] }
+function localDateKey(value: Date) {
+  return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}`
+}
+
+function localDate(value: unknown) {
+  return new Date(String(value).replace(' ', 'T'))
+}
+
+export function getDemoDashboard() {
+  const now = new Date()
+  const today = new Date(now)
+  today.setHours(0, 0, 0, 0)
+  const nextDay = new Date(today)
+  nextDay.setDate(nextDay.getDate() + 1)
+  const startOfLastSevenDays = new Date(today)
+  startOfLastSevenDays.setDate(startOfLastSevenDays.getDate() - 6)
+  const startOfLastFourteenDays = new Date(today)
+  startOfLastFourteenDays.setDate(startOfLastFourteenDays.getDate() - 13)
+  const startOfPreviousSevenDays = new Date(today)
+  startOfPreviousSevenDays.setDate(startOfPreviousSevenDays.getDate() - 13)
+  const readings = demoRows['sensor-readings']
+  const activityByDay = new Map<string, number>()
+  for (let day = new Date(startOfLastFourteenDays); day < nextDay; day.setDate(day.getDate() + 1)) activityByDay.set(localDateKey(day), 0)
+  for (const reading of readings) {
+    const recordedAt = localDate(reading.recorded_at)
+    const key = localDateKey(recordedAt)
+    if (activityByDay.has(key)) activityByDay.set(key, (activityByDay.get(key) || 0) + 1)
+  }
+  const weekStart = (value: Date) => {
+    const date = new Date(value)
+    date.setHours(0, 0, 0, 0)
+    date.setDate(date.getDate() - ((date.getDay() + 6) % 7))
+    return date
+  }
+  const supplyWeeks = new Map<string, { week_start: string; supply_record_count: number; total_volume_supplied: number }>()
+  for (const supply of demoRows['zone-supplies']) {
+    const start = weekStart(localDate(supply.period_end))
+    const key = localDateKey(start)
+    const entry = supplyWeeks.get(key) || { week_start: key, supply_record_count: 0, total_volume_supplied: 0 }
+    entry.supply_record_count += 1
+    entry.total_volume_supplied += Number(supply.volume_supplied)
+    supplyWeeks.set(key, entry)
+  }
+  const currentSupplyStart = new Date(startOfLastSevenDays)
+  const previousSupplyStart = new Date(startOfPreviousSevenDays)
+  const supplyInWindow = (start: Date, end: Date) => demoRows['zone-supplies'].filter(row => {
+    const periodEnd = localDate(row.period_end)
+    return periodEnd >= start && periodEnd < end
+  })
+  const recentSupply = supplyInWindow(currentSupplyStart, nextDay)
+  const previousSupply = supplyInWindow(previousSupplyStart, currentSupplyStart)
+  const unresolved = demoRows.alerts.filter(row => row.alert_status !== 'Resolved')
+  const severityCounts = new Map<string, number>()
+  unresolved.forEach(row => severityCounts.set(String(row.severity), (severityCounts.get(String(row.severity)) || 0) + 1))
+  const sensorStatuses = demoRows.sensors.reduce<Record<string, number>>((totals, row) => {
+    const status = String(row.sensor_status)
+    totals[status] = (totals[status] || 0) + 1
+    return totals
+  }, {})
+  const latest = (rows: Row[], field: string): string | null => rows.map(row => row[field]).filter(value => value != null).map(String).sort((a, b) => localDate(b).getTime() - localDate(a).getTime())[0] || null
+  return {
+    supply: demoSupply,
+    alerts: unresolved,
+    work_orders: demoRows['work-orders'],
+    snapshot_at: now.toISOString(),
+    counts: {
+      zones: demoRows.zones.length,
+      assigned_operator_zones: demoRows.zones.filter(row => row.operator_user_id != null).length,
+      sources: demoRows['water-sources'].length,
+      connected_sources: new Set(demoRows['source-plant-links'].map(row => row.water_source_id)).size,
+      total_sensors: demoRows.sensors.length,
+      sensors: sensorStatuses.Active || 0,
+      inactive_sensors: sensorStatuses.Inactive || 0,
+      sensors_needing_repair: sensorStatuses['Needs Repair'] || 0,
+      alerts: unresolved.length,
+    },
+    alert_severity: [...severityCounts].map(([severity, alert_count]) => ({ severity, alert_count })),
+    latest_times: {
+      latest_sensor_reading_at: latest(readings, 'recorded_at'),
+      latest_alert_at: latest(demoRows.alerts, 'created_at'),
+      latest_supply_period_end: latest(demoRows['zone-supplies'], 'period_end'),
+    },
+    sensor_activity: [...activityByDay].map(([activity_day, reading_count]) => ({ activity_day, reading_count })),
+    supply_history: [...supplyWeeks.values()].sort((a, b) => a.week_start.localeCompare(b.week_start)),
+    supply_activity_comparison: {
+      recent_records: recentSupply.length,
+      recent_volume: recentSupply.reduce((total, row) => total + Number(row.volume_supplied), 0),
+      previous_records: previousSupply.length,
+      previous_volume: previousSupply.reduce((total, row) => total + Number(row.volume_supplied), 0),
+    },
+  }
+}
