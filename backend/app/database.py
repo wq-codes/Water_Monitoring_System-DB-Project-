@@ -29,6 +29,10 @@ PROCEDURES = frozenset(
         "sp_create_first_admin",
         "sp_create_water_sample",
         "sp_create_work_order",
+        "sp_delete_distribution_zone",
+        "sp_delete_reservoir",
+        "sp_delete_treatment_plant",
+        "sp_delete_water_source",
         "sp_generate_consumer_bill",
         "sp_link_reservoir_to_zone",
         "sp_link_source_to_plant",
@@ -54,6 +58,10 @@ SUCCESS_MESSAGES = frozenset(
         "Technician assigned",
         "Alert status updated",
         "Work order status updated",
+        "Distribution zone deleted",
+        "Reservoir deleted",
+        "Treatment plant deleted",
+        "Water source deleted",
     }
 )
 

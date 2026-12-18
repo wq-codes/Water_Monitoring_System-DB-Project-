@@ -20,6 +20,7 @@ class Resource:
     procedure: str | None = None
     access: str = "staff"
     filters: tuple[str, ...] = ()
+    delete_procedure: str | None = None
 
 
 RESOURCES = (
@@ -39,6 +40,7 @@ RESOURCES = (
         "water_source_id, source_name, source_type, location_description",
         schemas.WaterSourceCreate,
         "sp_add_water_source",
+        delete_procedure="sp_delete_water_source",
     ),
     Resource(
         "treatment-plants",
@@ -47,6 +49,7 @@ RESOURCES = (
         "treatment_plant_id, plant_name, location_description",
         schemas.TreatmentPlantCreate,
         "sp_add_treatment_plant",
+        delete_procedure="sp_delete_treatment_plant",
     ),
     Resource(
         "source-plant-links",
@@ -65,6 +68,7 @@ RESOURCES = (
         schemas.ReservoirCreate,
         "sp_add_reservoir",
         filters=("treatment_plant_id",),
+        delete_procedure="sp_delete_reservoir",
     ),
     Resource(
         "zones",
@@ -74,6 +78,7 @@ RESOURCES = (
         schemas.ZoneCreate,
         "sp_add_distribution_zone",
         filters=("operator_user_id",),
+        delete_procedure="sp_delete_distribution_zone",
     ),
     Resource(
         "reservoir-zone-links",
@@ -272,6 +277,21 @@ def make_create(resource: Resource):
     return endpoint
 
 
+def make_delete(resource: Resource):
+    procedure = resource.delete_procedure
+    if procedure is None:
+        raise ValueError("A delete procedure is required")
+
+    def endpoint(
+        record_id: Annotated[int, Path(gt=0, le=4294967295)],
+        session: SessionDep,
+        user: AdminDep,
+    ):
+        return call_one(session, procedure, record_id)
+
+    return endpoint
+
+
 for resource in RESOURCES:
     router.add_api_route(
         f"/{resource.path}",
@@ -289,6 +309,16 @@ for resource in RESOURCES:
             response_model=schemas.DataResponse,
             name=f"get_{resource.path.replace('-', '_')}",
             summary=f"Get {resource.path.replace('-', ' ')} record",
+        )
+    if resource.delete_procedure:
+        router.add_api_route(
+            f"/{resource.path}/{{record_id}}",
+            make_delete(resource),
+            methods=["DELETE"],
+            response_model=schemas.DataResponse,
+            name=f"delete_{resource.path.replace('-', '_')}",
+            summary=f"Delete {resource.path.replace('-', ' ')} record",
+            description=f"Administrator access. Calls `{resource.delete_procedure}` and refuses deletion when dependent records exist.",
         )
     if resource.create_model:
         router.add_api_route(

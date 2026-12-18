@@ -86,7 +86,7 @@ Errors contain `{"error": {"code": "...", "message": "..."}, "request_id": "..."
 
 ## Database behavior
 
-All application writes use the 26 existing write procedures. Six report procedures and the private Administrator setup procedure complete the 33-procedure integration. The API uses parameterized `SELECT` queries for login, record lists, ownership checks, and the existing open-work-orders view, because the database has no procedures for those reads. FastAPI handles HTTP; MySQL Connector/Python handles the connection pool and procedure calls.
+All application writes use database stored procedures, including guarded deletes for water sources, treatment plants, reservoirs, and distribution zones. The API uses parameterized `SELECT` queries for login, record lists, ownership checks, and the existing open-work-orders view, because the database has no procedures for those reads. FastAPI handles HTTP; MySQL Connector/Python handles the connection pool and procedure calls.
 
 Each database request uses one transaction. The API drains procedure result sets before reusing a connection, translates procedure rejection messages into HTTP errors, commits before returning a successful response, and rolls back failed multi-step operations. Meter reading and bill writes lock the existing meter row to serialize concurrent requests. Work order assignments/status updates and zone assignments/supply submissions similarly lock their parent rows. These locks apply to this backend's requests; other tools writing directly to the database must follow the same locking rules to provide the same concurrency guarantees.
 

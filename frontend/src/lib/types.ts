@@ -8,4 +8,4 @@ export interface Field {
   required?: boolean; options?: string[]; lookup?: string; maxLength?: number; min?: number; step?: string; hint?: string
 }
 export interface Action { label: string; path: string; method: 'POST' | 'PUT' | 'PATCH'; fields: Field[]; roles: Role[]; success: string }
-export interface Resource { slug: string; title: string; singular: string; description: string; group: string; key: string; columns: string[]; roles: Role[]; create?: Action; actions?: Action[]; filter?: string }
+export interface Resource { slug: string; title: string; singular: string; description: string; group: string; key: string; columns: string[]; roles: Role[]; create?: Action; actions?: Action[]; filter?: string; deletable?: boolean }
